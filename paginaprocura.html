@@ -6,10 +6,157 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pesquisa de Cartas</title>
   <style>
+    .header {
+      background-color: #5B3774;
+      width: 100%;
+      height: 80px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 20px;
+    }
+
+    .header-logo {
+      max-height: 50px;
+      margin-right: 20px;
+      position: relative;
+      z-index: 4;
+      transition: transform 0.3s ease;
+    }
+
+    .header-logo:hover {
+      transform: scale(1.2);
+    }
+
+
+    .header-button {
+      width: 100;
+      height: 75;
+      background-color: transparent;
+      border: none;
+      margin: 0 5px;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+    .header-button.search {
+      position: relative;
+      background-image: url('cartasbotaoCLICK.png');
+      width: 125px;
+      height: 30px;
+    }
+    .header-button.search::after { 
+      content: "";
+      position: absolute; 
+      top: -25px; 
+      left: -10px; 
+      right: -10px; 
+      bottom: -25px; 
+      background-color: #ca9cec; 
+      border-radius: 5px;
+      z-index: -1; 
+    }
+
+    .header-button.decks {
+      background-image: url('decksbotao.png');
+    }
+
+
+    .header-button.deck-builder {
+      background-image: url("deckbuilder.png");
+      width: 200px;
+      height: 30px;
+    }
+
+
+    .header-button.articles {
+      background-image: url('artigos.png');
+    }
+
+    .centered-content {
+      margin-top: 100px;
+      text-align: center;
+    }
+
+    .search-buttons {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .search-button {
+      background-color: #8a69a1;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 0 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .rectangle {
+      background-color: #5B3774;
+      width: 100%;
+      height: 50px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: Arial;
+    }
+
+    body {
+      background: linear-gradient(to bottom,#251232, #3f2651 );
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-attachment: fixed;
+    }
+
+    .header-button.decks:hover {
+      filter: brightness(140%);
+      transition: transform 0.3s ease;
+      transform: scale(1.15);
+    }
+
+    .header-button.search:hover {}
+
+    .header-button.deck-builder:hover {
+      filter: brightness(140%);
+      transition: transform 0.3s ease;
+      transform: scale(1.15);
+    }
+
+    .header-button.articles:hover {
+      filter: brightness(140%);
+      transition: transform 0.3s ease;
+      transform: scale(1.15);
+    }
+  </style>
+
+
+  <style>
     /* Aqui fica o estilo do código */
     body {
       font-family: Arial, sans-serif;
     }
+
+    #name {
+      width: 400px;
+      height: 30px;
+    }
+
+
+
 
     #results {
       margin-top: 20px;
@@ -25,7 +172,7 @@
       position: relative;
     }
 
-    .card img {
+    .card img {  
       max-width: 100px;
       max-height: 150px;
       margin-right: 10px;
@@ -34,29 +181,43 @@
       /* Se for clicável o cursor vira uma mão */
     }
 
-    .card img:hover {
-      transform: scale(1.5);
-      /* escala da imagem quando o mouse passa por cima */
+    .card {
+      border: none;
+      padding: 0;
+      display: inline-block;
+      width: calc((100% - 80px) / 5);
+
+      max-width: 200px;
+      max-height: 300px;
+      margin: 20px;
+    }
+
+    .card img {
+      border-radius: 5%;
+      margin: 0;
+      max-width: 100%;
+      max-height: 100%;
+      transition: transform 0.1s ease-in-out;
+      cursor: pointer;
+    }
+
+    .card:hover img {
+      filter: brightness(110%);
+      transform: scale(1.25);
     }
 
     .larger-image {
-      position: absolute;
-      z-index: 9999;
+      position: static;
+      padding: 0;
       display: none;
-      top: 0;
-      left: 100%;
-      padding-left: 10px;
-      max-width: 200px;
-      max-height: 300px;
+      top: auto;
+      left: auto;
+      max-width: 100%;
+      max-height: 100%;
     }
 
     .card:hover .larger-image {
-      display: block;
-    }
-
-    .card:hover .card img {
-      opacity: 0.5;
-      /* opacidade da imagem quando o mouse passa por cima */
+      display: none;
     }
 
     .card-info {
@@ -64,59 +225,184 @@
     }
 
     .color-btn {
-      margin-right: 5px;
+      margin: 0 5px;
+      width: 50px;
+      height: 50px;
+      border: none;
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-color: #251232;
+      cursor: pointer;
+
+
     }
 
     .color-btn.clicked {
       filter: brightness(30%);
     }
 
-    /* Estilos para a paginação */
-    #pagination {
+    .header-button {
+      width: 125px;
+      height: 30px;
+      background-color: transparent;
+      background-size: cover;
+      border: none;
+      margin: 0 5px;
+      cursor: pointer;
+    }
+
+    <style>.conteudo-centralizado {
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .search-buttons {
+      display: flex;
+      justify-content: center;
       margin-top: 20px;
     }
 
+    .color-btn {
+      margin: 0 5px;
+    }
+
+    #pagination {
+      margin-top: 20px;
+      text-align: center;
+    }
+
     #pagination button {
-      margin-right: 5px;
+      margin: 0 5px;
     }
   </style>
+
+
+  </style>
+
+<body>
+  <div class="header">
+    <a href="index.html">
+      <img class="header-logo" src="logo2.png" alt="SurveilTAP Logo">
+    </a>
+    <a href="paginaprocura.html"><button class="header-button search"></button></a>
+    <a href="paginadecks.html"><button class="header-button decks"></button></a>
+    <a href="pagDECKBUILDER.html"><button class="header-button deck-builder"> </button></a>
+    <a href="artg.html" class="header-button">
+      <img src="artigos.png" alt="" class="header-button articles">
+    </a>
+  </div>
+
+  <div class="centered-content">
+    <div class="search-buttons">
+    </div>
+
+
+
+
+</body>
+
 </head>
 
 <body>
-  <h1>Pesquisa de Cartas</h1>
 
+  <h1 style="color: white;">Pesquisa de Cartas</h1>
   <!-- Filtros -->
   <div>
-    <label for="name">Nome:</label>
+    <label for="name" style="color: white;">Nome:</label>
     <input type="text" id="name">
+    <div>
+      <label for="text" style="color: white;">Texto:</label>
+      <input type="text" id="words">
+      <label for="type" style="color: white;">Tipo:</label>
+      <select name="tipo" id="type">
+        <option value="---">---</option>
+        <option value="creature">Criatura</option>
+        <option value="sorcery">Feitiçaria</option>
+        <option value="spell">Instantânea</option>
+        <option value="enchantment">Encantamento</option>
+        <option value="artifact">Artefato</option>
+        <option value="land">Terreno</option>
+      </select>
+      <label for="subtype" style="color: white;">Subtipo:</label>
+      <select name="subtipo" id="subtype">
+        <option value="---">---</option>
+        <optgroup label="Criaturas">
+          <option value="human">Humano</option>
+          <option value="elf">Elfo</option>
+          <option value="dwarf">Anão</option>
+          <option value="goblin">Goblin</option>
+          <option value="rat">Rato</option>
+          <option value="spider">Aranha</option>
+          <option value="dragon">Dragão</option>
+          <option value="merfolk">Merfolk</option>
+          <option value="doctor">Doutor</option>
+          <option value="vampire">Vampiro</option>
+          <option value="praetor">Petroriano</option>
+        <optgroup label="Terrenos">
+          <option value="mountain">Montanha</option>
+          <option value="plains">Planice</option>
+          <option value="swamp">Pântano</option>
+          <option value="island">Ilha</option>
+          <option value="forest">Floresta</option>
+      </select>
+
+
+      <div style="display: inline-block;">
+        <button onclick="pesquisarCartas()"
+          style="background-color: #8a69a1; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Pesquisar</button>
+      </div>
+    </div>
 
     <!-- botoes do opcao de   filtro por cor -->
     <div>
       <input type="radio" id="only" name="colorOption" value="only" checked>
-      <label for="only">Apenas</label>
+      <label for="only" style="color: white;">Apenas</label>
 
       <input type="radio" id="and" name="colorOption" value="and">
-      <label for="and">E</label>
+      <label for="and" style="color: white;">E</label>
 
       <input type="radio" id="not" name="colorOption" value="not">
-      <label for="not">Não</label>
+      <label for="not" style="color: white;">Não</label>
     </div>
 
     <!-- pros botoess\ ficarem com a mesma cor quando clicar-->
 
-    <button onclick="pesquisarCartas()">Pesquisar</button>
   </div>
 
+  <style>
+    .color-btn:nth-child(1) {
+      background-image: url('bW.png');
+    }
+
+    .color-btn:nth-child(2) {
+      background-image: url('bU.png');
+    }
+
+    .color-btn:nth-child(3) {
+      background-image: url('bB.png');
+    }
+
+    .color-btn:nth-child(4) {
+      background-image: url('bR.png');
+    }
+
+    .color-btn:nth-child(5) {
+      background-image: url('bG.png');
+    }
+
+    .color-btn:nth-child(6) {
+      background-image: url('bC.png');
+    }
+  </style>
 
   <!-- cores -->
   <div>
-    <button class="color-btn" onclick="alterarCor('W', event)">Branco</button>
-    <button class="color-btn" onclick="alterarCor('U', event)">Azul</button>
-    <button class="color-btn" onclick="alterarCor('B', event)">Preto</button>
-    <button class="color-btn" onclick="alterarCor('R', event)">Vermelho</button>
-    <button class="color-btn" onclick="alterarCor('G', event)">Verde</button>
-    <button class="color-btn" onclick="alterarCor('', event)">Todas</button>
-
+    <button class="color-btn" onclick="alterarCor('W', event)"></button>
+    <button class="color-btn" onclick="alterarCor('U', event)"></button>
+    <button class="color-btn" onclick="alterarCor('B', event)"></button>
+    <button class="color-btn" onclick="alterarCor('R', event)"></button>
+    <button class="color-btn" onclick="alterarCor('G', event)"></button>
+    <button class="color-btn" onclick="alterarCor('', event)"></button>
   </div>
 
   <!-- mostrar os resultados -->
@@ -165,16 +451,38 @@
     // funcao para pesquisar as cartas
     function pesquisarCartas() {
       var nome = document.getElementById('name').value.trim();
+      var words = document.getElementById('words').value.trim();
       var cores = coresSelecionadas;
+      var types = document.getElementById("type");
+      var type = types.getElementsByTagName("option")[types.selectedIndex].getAttribute("value");
+
+      var subtypes = document.getElementById("subtype"); //////// editar
+      var subtype = subtypes.getElementsByTagName("option")[subtypes.selectedIndex].getAttribute("value");
       var opcao = document.querySelector('input[name="colorOption"]:checked').value;
 
       var apiUrl = 'https://api.scryfall.com/cards/search?q=';
       if (nome !== '') {
         apiUrl += 'name:"' + nome + '"';
       }
+
+      if (type !== '---') {
+        apiUrl += 'type:"' + type + '"';
+      }
+      if (subtype !== '---') { ////// subtipo, editar dps
+        apiUrl += 'type:"' + subtype + '"';
+      }
+
+
+      if (words !== '') {
+        let text = words.trim;
+        text = words.split(' ');
+        for (const word of text) {
+          apiUrl += 'o:"' + word + '"';
+        }
+      }
+
       if (cores.length > 0) {
         cores.forEach(cor => {
-          // consultar api
           if (opcao === 'only' && cores.length > 0) {
             apiUrl += '+color="' + cores.join('') + '"';
           } else if (opcao === 'and') {
@@ -185,23 +493,19 @@
         });
       }
 
-      // parametro de de paginação
       apiUrl += `&page=${paginaAtual}&per_page=${cartasPorPagina}`;
 
-      // limpar histórico
       document.getElementById('results').innerHTML = '';
 
-      // buscar dados da API
       fetch(apiUrl)
         .then(response => response.json())
         .then(data => {
           data.data.forEach(card => {
-            // info da carta
             var divCarta = document.createElement('div');
             divCarta.classList.add('card');
 
             var imagem = document.createElement('img');
-            imagem.src = card.image_uris.normal; // URL das cartas
+            imagem.src = card.image_uris.normal;
 
             imagem.addEventListener('click', function () {
               const urlInfoCarta = 'cartainfo.html?name=' + encodeURIComponent(card.name) +
@@ -212,30 +516,16 @@
               window.location.href = urlInfoCarta;
             });
 
-            var imagemAmpliada = document.createElement('img');
-            imagemAmpliada.src = card.image_uris.large;
-            imagemAmpliada.classList.add('larger-image');
-
             divCarta.appendChild(imagem);
-            divCarta.appendChild(imagemAmpliada);
 
-            var infoCarta = document.createElement('div');
-            infoCarta.classList.add('card-info');
-            infoCarta.innerHTML = '<strong>Nome:</strong> ' + card.name + '<br>' +
-              '<strong>Artista:</strong> ' + card.artist + '<br>' +
-              '<strong>Efeito:</strong> ' + (card.oracle_text ? card.oracle_text : "Sem efeito disponível") + '<br>' +
-              '<strong>Cores:</strong> ' + card.colors.join(', ');
-            divCarta.appendChild(infoCarta);
             document.getElementById('results').appendChild(divCarta);
           });
 
-          // Atualizar numero da página
           document.getElementById('paginaAtual').innerText = paginaAtual;
         })
         .catch(error => console.error('Erro:', error));
     }
 
-    // botao da pesquisa
     document.getElementById('searchButton').addEventListener('click', pesquisarCartas);
   </script>
 </body>
