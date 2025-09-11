@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Informações da Carta</title>
   <style>
-    /* aqui fica o style do codigo */
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -18,8 +17,6 @@
       background-color: #251232;
       margin: 0;
     }
-
-
 
     .container {
       display: flex;
@@ -59,6 +56,34 @@
       border-radius: 5px;
       cursor: pointer;
     }
+
+    .card-prints-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .print-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .print-item img {
+      width: 80px;
+      height: auto;
+      border: 2px solid transparent;
+      border-radius: 5%;
+      transition: border-color 0.3s;
+    }
+
+    .print-item img:hover {
+      border-color: #007bff;
+    }
   </style>
 </head>
 
@@ -70,16 +95,14 @@
       <p><strong>Artista:</strong> <span id="cardArtist"></span></p>
       <p><strong>Efeito:</strong> <span id="cardEffect"></span></p>
       <p><strong>Cores:</strong> <span id="cardColors"></span></p>
+      <p><strong>Set:</strong> <span id="cardSet"></span></p>
+      <div class="card-prints-gallery" id="cardPrintsGallery">
+        </div>
       <button class="back-button" onclick="voltarr()">Voltar</button>
     </div>
   </div>
 
-
-
-
-
   <script>
-    // historico de pesquisa
     var searchState = sessionStorage.getItem('searchState');
     if (searchState) {
       searchState = JSON.parse(searchState);
@@ -96,10 +119,12 @@
     document.getElementById('cardEffect').textContent = cardEffect;
     document.getElementById('cardImage').src = cardImageURL;
 
+    // SEMPRE VAI MOSTRAR A PRINT MAIS NOVA!!! DEIXE DESSA FORMA PFV NAO MUDE CAIO
     fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(cardName)}`)
       .then(response => response.json())
-      .then(data => {
-        const manaCost = data.mana_cost.replace(/\{/g, '').replace(/\}/g, '');
+      .then(mainCardData => {
+       
+        const manaCost = mainCardData.mana_cost.replace(/\{/g, '').replace(/\}/g, '');
         const manaColors = getManaColors(manaCost);
         manaColors.forEach(color => {
           const img = document.createElement('img');
@@ -107,25 +132,42 @@
           img.alt = color;
           document.getElementById('cardColors').appendChild(img);
         });
-        if (data.set_name === "Doctor Who") {
-          document.body.style.backgroundImage = "url('tardis.png')";
-        } else if (data.set_name === "Fallout") {
-          document.body.style.backgroundImage = "url('fallo.png')";
-        } else if (data.set_name === "The Lord of the Rings: Tales of Middle-earth") {
-          document.body.style.backgroundImage = "url('lotr.png')";
-        } else if (data.set_name === "Warhammer 40,000 Commander") {
-          document.body.style.backgroundImage = "url('warhammer.png')";
+        document.getElementById('cardSet').textContent = mainCardData.set_name;
+
+        // background (so botei senhor dos aneis, fallout e dr who)
+        if (mainCardData.set_name === "Doctor Who") {
+            document.body.style.backgroundImage = "url('tardis.png')";
+        } else if (mainCardData.set_name === "Fallout") {
+            document.body.style.backgroundImage = "url('fallo.png')";
+        } else if (mainCardData.set_name === "The Lord of the Rings: Tales of Middle-earth") {
+            document.body.style.backgroundImage = "url('lotr.png')";
+        } else if (mainCardData.set_name === "Warhammer 40,000 Commander") {
+            document.body.style.backgroundImage = "url('warhammer.png')";
         } else {
-          document.body.style.backgroundImage = "none";
+            document.body.style.backgroundImage = "none";
         }
+        
+        // url das artes n mude pfv ta meio bugado ainda ainda mais no mobile
+        return fetch(mainCardData.prints_search_uri);
+      })
+      .then(response => response.json())
+      .then(printsData => {
+        const gallery = document.getElementById('cardPrintsGallery');
+        printsData.data.forEach(print => {
+          const printItem = document.createElement('div');
+          printItem.className = 'print-item';
 
+          const thumbnail = document.createElement('img');
+          thumbnail.src = print.image_uris.small;
+          thumbnail.alt = `Card do set ${print.set_name}`;
+          
+          printItem.appendChild(thumbnail);
 
-
-
-
+          printItem.addEventListener('click', () => updateCardDisplay(print));
+          gallery.appendChild(printItem);
+        });
       })
       .catch(error => console.error('Error fetching card details:', error));
-
 
     function getManaColors(manaCost) {
       const colors = [];
@@ -137,10 +179,15 @@
       return colors;
     }
 
+    function updateCardDisplay(card) {
+      document.getElementById('cardImage').src = card.image_uris.normal;
+      document.getElementById('cardArtist').textContent = card.artist;
+      document.getElementById('cardEffect').textContent = card.oracle_text;
+      document.getElementById('cardSet').textContent = card.set_name;
+    }
+
     function voltarr() {
-      // historico se vc pesquisou
       if (searchState) {
-        // volta com o estado preservado
         var searchParams = new URLSearchParams();
         searchParams.append('name', searchState.name);
         searchState.colors.forEach(color => {
@@ -153,8 +200,6 @@
       }
     }
   </script>
-
-
 </body>
 
 </html>
