@@ -46,10 +46,11 @@ Consulte [`.env.example`](./.env.example). O modo visual e a busca pública func
 - [`docs/arquitetura.md`](./docs/arquitetura.md)
 - [`docs/requisitos.md`](./docs/requisitos.md)
 - [`docs/testes-e-riscos.md`](./docs/testes-e-riscos.md)
+- [`docs/retomada-outro-pc.md`](./docs/retomada-outro-pc.md)
 
 ## Estado
 
-A reformulação está isolada em `feat/reformulacao-surveiltap`. A branch não deve ser publicada até lint, tipos, testes, build e revisão visual passarem.
+A reformulação está publicada e isolada em `feat/reformulacao-surveiltap`. Lint, tipos, 7 testes, build e revisão visual passaram antes da publicação. A `main` permanece intacta até a revisão e o merge.
 
 ## Licença
 
