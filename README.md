@@ -46,7 +46,6 @@ Consulte [`.env.example`](./.env.example). O modo visual e a busca pública func
 - [`docs/arquitetura.md`](./docs/arquitetura.md)
 - [`docs/requisitos.md`](./docs/requisitos.md)
 - [`docs/testes-e-riscos.md`](./docs/testes-e-riscos.md)
-- [`docs/retomada-outro-pc.md`](./docs/retomada-outro-pc.md)
 
 ## Estado
 
