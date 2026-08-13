@@ -1,0 +1,23 @@
+# dependências e builds
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# ambiente e ferramentas
+.env
+.env.local
+.env.*.local
+!.env.example
+.vercel/
+*.tsbuildinfo
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+docs/evidence/*.log
